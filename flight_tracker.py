@@ -15,7 +15,10 @@ Flight details include:
 Logos are fetched from Clearbit using airline domains.
 
 Author: Open-source contributor
+Original project: https://github.com/timmead/inky_flight_display
 License: MIT
+
+Project Plane Sight: this copy is configured for San Francisco.
 """
 
 import logging
@@ -30,14 +33,17 @@ from inky.auto import auto
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Coordinates of your home location (generic default; change for your setup)
-HOME_COORDS = (31.0, -97.0)
+# Coordinates of your home location.
+# Generic San Francisco city-center coordinates. Change these on your Pi
+# if you like, but don't commit your real address to a public repo!
+HOME_COORDS = (37.77, -122.42)
 
-# Metro areas to scan for aircraft
+# Metro areas to scan for aircraft (radius is in nautical miles).
+# Want more? Add entries and the display rotates between them every 5 minutes, e.g.
+#   {"name": "SFO", "lat": 37.62, "lon": -122.38, "radius": 10},
+#   {"name": "Oakland", "lat": 37.80, "lon": -122.27, "radius": 25},
 LOCATIONS = [
-    {"name": "Austin", "lat": 30.3, "lon": -97.7, "radius": 50},
-    {"name": "Dallas/Fort Worth", "lat": 32.9, "lon": -97.0, "radius": 50},
-    {"name": "Houston", "lat": 29.9, "lon": -95.3, "radius": 50},
+    {"name": "San Francisco", "lat": 37.77, "lon": -122.42, "radius": 25},
 ]
 
 # Known airline domain mappings for logo fetching
@@ -52,6 +58,10 @@ AIRLINE_LOGO_DOMAINS = {
 
 # Display and data limits
 MAX_AIRCRAFT = 20
+
+# Seconds between display updates. A full refresh of the 7.3" e-ink panel
+# takes a good while (and flashes), so updating much faster than this isn't useful.
+REFRESH_SECONDS = 60
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 
@@ -245,7 +255,7 @@ class FlightTrackerApp:
                 self.idx = (self.idx + 1) % len(LOCATIONS)
                 self.last_switch = now
 
-            time.sleep(10)
+            time.sleep(REFRESH_SECONDS)
 
 if __name__ == "__main__":
     FlightTrackerApp().run()
